@@ -20,6 +20,7 @@ const logoURL = import.meta.env.VITE_LOGO_URL;
 const logoURL2 = import.meta.env.VITE_LOGO_URL2;
 const textColor = import.meta.env.VITE_NAV_TEXT;
 const bgColor = import.meta.env.VITE_NAV_BG
+const showQAA = import.meta.env.VITE_SHOW_QAA === 'true';
 
 console.log(logoURL)
 function AdminNavbar() {
@@ -169,7 +170,7 @@ function AdminNavbar() {
                                     </div>
                                 </MenuItems>
                             </Menu>
-                            <Menu as="div" className="inline-block text-left">
+                            {showQAA && <Menu as="div" className="inline-block text-left">
                                 <MenuButton
                                     className={`mx-4 flex items-center leading-3 ${isAnyActive(qaUserPaths) ? activeStyle : inactiveStyle}`}
                                 >
@@ -210,7 +211,7 @@ function AdminNavbar() {
                                         </MenuItem>
                                     </div>
                                 </MenuItems>
-                            </Menu>
+                            </Menu>}
                             <Link
                                 className={`mx-4 leading-5 ${isAnyActive(['/admin/viewGallery', '/admin/addGallery', '/admin/editGallery']) ? activeStyle : inactiveStyle}`}
                                 to="/admin/viewGallery"
@@ -353,7 +354,7 @@ function AdminNavbar() {
                         </div>
 
                         {/* QAA & Users */}
-                        <div className="divide-y divide-gray-100">
+                        {showQAA && <div className="divide-y divide-gray-100">
                             <details className="group" open={mobileQaaOpen || isAnyActive(qaUserPaths)} onToggle={(e) => setMobileQaaOpen(e.target.open)}>
                                 <summary className={`flex my-1 leading-2 transition-colors duration-300 transform cursor-pointer text-md ${isAnyActive(qaUserPaths) ? activeStyle : inactiveStyle}`} style={{ listStyle: 'none' }}>
                                     QAA & Users
@@ -367,7 +368,7 @@ function AdminNavbar() {
                                     <Link to="/admin/qaa-categories" className={`relative ml-2 leading-2 transition-colors duration-300 transform text-sm before:content-[''] before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-3 before:h-[1px] before:bg-white before:mr-1 pl-5 ${isActive('/admin/qaa-categories') ? activeStyle : inactiveStyle}`}>QAA Category Management</Link>
                                 </div>
                             </details>
-                        </div>
+                        </div>}
 
                         <Link className={`my-1 leading-2 transition-colors duration-300 transform text-md ${isAnyActive(['/admin/viewGallery']) ? activeStyle : inactiveStyle}`} to="/admin/viewGallery">Gallery</Link>
                         <Link className={`my-1 leading-2 transition-colors duration-300 transform text-md ${isAnyActive(['/admin/viewTeam']) ? activeStyle : inactiveStyle}`} to="/admin/viewTeam">Team</Link>
