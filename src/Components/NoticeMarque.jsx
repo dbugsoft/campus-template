@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { TbSpeakerphone } from "react-icons/tb";
 import { getAllpublication } from '../Screens/cmsScreen/cms-components/cms-publication/publicationApi';
 import { Link } from 'react-router-dom';
@@ -7,6 +7,15 @@ import { extractDate } from './utilityFunctions';
 
 function NoticeMarque() {
   const [notices, setNotices] = useState([]);
+  const trackRef = useRef(null);
+  const [duration, setDuration] = useState(30);
+
+  // Constant speed (px/sec) regardless of how many notices: longer list -> longer duration.
+  useEffect(() => {
+    if (!trackRef.current || notices.length === 0) return;
+    const oneCopyWidth = trackRef.current.scrollWidth / 2; // track holds two copies
+    setDuration(Math.max(oneCopyWidth / 80, 10));
+  }, [notices]);
 
   const nepaliDate = new NepaliDate();
   const nepaliDateToday = nepaliDate.format("YYYY-MM-DD");
@@ -21,62 +30,25 @@ function NoticeMarque() {
       try {
         const data = await getAllpublication();
 
-        const latestReports = data
-          .filter(item => item.categoryName === 'Report' && item.isScrollable === true && item.displayStatus === true)
+        const routeFor = (item) => ({
+          'Report': '/report',
+          'Publication': '/publication',
+          'Downloads': '/downloads',
+          'News and Events': '/news',
+          'Curriculum': `/curriculum/${item.id}`,
+        }[item.categoryName] || `/notices/${item.id}`);
+
+        const activeNotices = data
+          .filter(item => item.isScrollable === true && item.displayStatus === true)
           .map(item => ({
             ...item,
             expiredAt: extractDate(item.expiredAt),
-            route: "/report"
+            route: routeFor(item),
           }))
           .filter(item => !isExpired(item.expiredAt))
-          .sort((a, b) => b.id - a.id)
-          .slice(0, 2);
+          .sort((a, b) => b.id - a.id);
 
-        const latestNotices = data
-          .filter(item => item.categoryName === 'Notices' && item.isScrollable === true && item.displayStatus === true)
-          .map(item => ({
-            ...item,
-            expiredAt: extractDate(item.expiredAt),
-            route: `/notices/${item.id}`
-          }))
-          .filter(item => !isExpired(item.expiredAt))
-          .sort((a, b) => b.id - a.id)
-          .slice(0, 2);
-
-        const latestPublication = data
-          .filter(item => item.categoryName === 'Publication' && item.isScrollable === true && item.displayStatus === true)
-          .map(item => ({
-            ...item,
-            expiredAt: extractDate(item.expiredAt),
-            route: "/publication"
-          }))
-          .filter(item => !isExpired(item.expiredAt))
-          .sort((a, b) => b.id - a.id)
-          .slice(0, 2);
-
-        const latestDownloads = data
-          .filter(item => item.categoryName === 'Downloads' && item.isScrollable === true && item.displayStatus === true)
-          .map(item => ({
-            ...item,
-            expiredAt: extractDate(item.expiredAt),
-            route: "/downloads"
-          }))
-          .filter(item => !isExpired(item.expiredAt))
-          .sort((a, b) => b.id - a.id)
-          .slice(0, 2);
-
-        const latestNews = data
-          .filter(item => item.categoryName === 'News and Events' && item.isScrollable === true && item.displayStatus === true)
-          .map(item => ({
-            ...item,
-            expiredAt: extractDate(item.expiredAt),
-            route: "/news"
-          }))
-          .filter(item => !isExpired(item.expiredAt))
-          .sort((a, b) => b.id - a.id)
-          .slice(0, 2);
-
-        setNotices([...latestReports, ...latestNews, ...latestNotices, ...latestPublication, ...latestDownloads]);
+        setNotices(activeNotices);
       } catch (error) {
         console.error('Error fetching notices:', error);
       }
@@ -95,19 +67,23 @@ function NoticeMarque() {
         </div>
 
         <div className="relative flex-1 overflow-hidden group">
-          <div className="absolute left-0 animate-marquee group-hover:cursor-pointer group-hover:animate-paused whitespace-nowrap">
-            {notices.length > 0 ? (
-              notices.map((item, index) => (
+          {notices.length > 0 ? (
+            <div
+              ref={trackRef}
+              className="flex w-max animate-marqueeLoop whitespace-nowrap group-hover:cursor-pointer group-hover:[animation-play-state:paused]"
+              style={{ animationDuration: `${duration}s` }}
+            >
+              {[...notices, ...notices].map((item, index) => (
                 <Link to={item.route} key={index}>
                   <span className="mx-4 text-sm text-[#f36710] hover:text-[#1169bf]">
                     {item.title}  <span className='text-[#a52a2a]'> | </span>
                   </span>
                 </Link>
-              ))
-            ) : (
-              <span className="mx-4 text-sm text-gray-500">No active notices available</span>
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <span className="mx-4 text-sm text-gray-500">No active notices available</span>
+          )}
         </div>
       </div>
     </div>

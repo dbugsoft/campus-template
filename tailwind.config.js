@@ -47,6 +47,7 @@ module.exports = {
       animation: {
         marquee: 'marquee 35s linear infinite',
         paused: 'marquee 35s linear infinite paused',
+        marqueeLoop: 'marqueeLoop 30s linear infinite',
         // Add the fadeIn animation here
         fadeIn: 'fadeIn 0.3s ease-out forwards',
       },
@@ -54,6 +55,10 @@ module.exports = {
         marquee: {
           '0%': { transform: 'translateX(100%)' },
           '100%': { transform: 'translateX(-100%)' },
+        },
+        marqueeLoop: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
         },
         // Add the fadeIn keyframes here
         fadeIn: {
